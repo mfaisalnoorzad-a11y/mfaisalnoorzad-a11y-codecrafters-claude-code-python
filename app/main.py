@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+import json
 
 from openai import OpenAI
 
@@ -58,16 +59,16 @@ def main():
         tool_calls = []
     
     for tool_call in tool_calls:
-        tool_name = message.tool_calls.function.name
-        arguments = json.load(tool_call.function.arguments)
+        tool_name = tool_call.function.name
+        arguments = json.loads(tool_call.function.arguments)
     
-    if tool_name == "Read":
-        file_path = arguments["file_path"]
+        if tool_name == "Read":
+            file_path = arguments["file_path"]
 
-        with  open(file_path, "r") as file:
-            contents = file.read()
+            with  open(file_path, "r") as file:
+                contents = file.read()
             
-        print(contents)
+            print(contents)
 
 
 
