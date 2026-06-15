@@ -44,7 +44,7 @@ def main():
             }]
         )
 
-        message = response.choices[0].messsage
+        message = response.choices[0].message
         messages.append(message)
 
         if not message.tool_calls:
