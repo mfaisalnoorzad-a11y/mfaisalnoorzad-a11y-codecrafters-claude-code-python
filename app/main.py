@@ -57,7 +57,7 @@ def main():
 
             if tool_name == "Read":
                 file_path = arguments["file_path"]
-                with open(file_path, "r") as a file:
+                with open(file_path, "r") as file:
                     contents = file.read()
                 
                 messages.append({
