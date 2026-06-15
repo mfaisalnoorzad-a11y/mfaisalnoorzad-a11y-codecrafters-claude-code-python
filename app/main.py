@@ -41,7 +41,29 @@ def main():
                         "required": ["file_path"]
                     }
                 }
-            }]
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "Write",
+                    "description": "Write content to a file",
+                    "parameters": {
+                        "type": "object",
+                        "required": ["file_path", "content"],
+                        "properties": {
+                            "file_path": {
+                                "type": "string",
+                                "description": "The path of the file to write to"
+                            },
+                            "content": {
+                                "type": "string",
+                                "description": "The content to write to the file"
+                            }
+                        }
+                    }
+                }
+            }
+            ]
         )
 
         message = response.choices[0].message
@@ -57,13 +79,25 @@ def main():
 
             if tool_name == "Read":
                 file_path = arguments["file_path"]
-                with open(file_path, "r") as file:
+                with open(file_path, "r", encoding="utf-8") as file:
                     contents = file.read()
                 
                 messages.append({
                     "role": "tool",
                     "tool_call_id": tool_call.id,
                     "content": contents
+                })
+            
+            elif tool_name == "Write":
+                file_path = arguments["file_path"]
+                content = arguments["content"]
+                with open(file_path, "w", encoding="utf-8") as file:
+                    file.write(content)
+                
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": tool_call.id,
+                    "content": content
                 })
 
 
