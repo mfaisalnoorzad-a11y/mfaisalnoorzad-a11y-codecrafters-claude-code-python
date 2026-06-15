@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 import json
+import subprocess
 
 from openai import OpenAI
 
@@ -62,6 +63,23 @@ def main():
                         }
                     }
                 }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "Bash",
+                    "description": "Execute a shell command",
+                    "parameters": {
+                        "type": "object",
+                        "required": ["command"],
+                        "properties": {
+                            "command": {
+                                "type": "string",
+                                "description": "The command to execute"
+                            }
+                        }
+                    }
+                }
             }
             ]
         )
@@ -85,7 +103,7 @@ def main():
                 messages.append({
                     "role": "tool",
                     "tool_call_id": tool_call.id,
-                    "content": contents
+                    "content": contents,
                 })
             
             elif tool_name == "Write":
@@ -97,8 +115,31 @@ def main():
                 messages.append({
                     "role": "tool",
                     "tool_call_id": tool_call.id,
-                    "content": content
+                    "content": content,
                 })
+            
+            elif tool_name == "Bash":
+                command = arguments["command"]
+                result = subprocess.run(
+                    command,
+                    shell=True,
+                    capture_output=True,
+                    text=True,
+                )
+
+                output = result.stdout or ""
+                if result.stderr:
+                    output += result.stderr
+
+                if result.returncode != 0 and not output.strip():
+                    output = f"Command failed with exit code {result.returncode}"
+
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": tool_call.id,
+                    "content": output,
+                })
+
 
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
